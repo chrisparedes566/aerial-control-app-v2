@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Roku Remote</title>
+
+    <style>
+        body {
+            touch-action: manipulation;
+        }
+        /* General body and remote container styling */
+        body {
+            background-color: #0d1117;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            flex-direction: column;
+        }
+        input#ip-address {
+            display: block;
+            margin-bottom: 40px;
+            height: 30px;
+            border-radius: 6px;
+            width: 200px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 4px 16px;
+        }
+        .remote-container {
+            background: #11161d;
+            border-radius: 80px;
+            padding: 30px 25px;
+            width: 220px;
+            box-shadow: inset 0 10px 30px rgb(30 30 30 / 50%);
+            text-align: center;
+            border: 1px solid #30363d;
+            position: relative;
+        }
+        .volume-button button {
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            color: #c9d1d9;
+            background: #21262d;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            height: 70px;
+        }
+        .volume-button.volume-mute button {
+            height: 50px;
+        }
+        .power-button-container {
+            margin-bottom: 28px;
+        }
+        button.power_button.icon-button {
+            background: #21262d;
+            color: red;
+            padding: 8px;
+            border-radius: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+            border: 1px solid #3d3e3e
+        }
+        .button-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .media-controls .icon-button {
+            width: 64px;
+            height: 44px;
+        }
+        /* Header */
+        .remote-header {
+            margin-bottom: 25px;
+        }
+
+        .d-pad-row {
+            display: contents;
+        }
+
+        .device-name {
+            font-size: 1.2em;
+            color: #c9d1d9;
+            font-weight: 600;
+        }
+
+        /* All buttons styling */
+        .remote-buttons button {
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            color: #c9d1d9;
+            background: #21262d;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .remote-buttons button:hover {
+            background: #2a313c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .remote-buttons button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .top-row .icon-button {
+            width: 100px;
+            height: 40px;
+        }
+
+        /* Directional pad */
+        .d-pad-container {
+            margin-bottom: 25px;
+        }
+        button.asterisk.icon-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button.asterisk.icon-button i {
+            font-size: 50px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            max-height: 38px;
+        }
+
+        button.play-pause.icon-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button.play-pause.icon-button i {
+            width: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .d-pad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            background: #0c021f;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+            padding: 4px;
+        }
+
+        .button-row.app-shortcuts {
+            display: flex;
+            flex-wrap: wrap;
+            width: 220px;
+            gap: 12px;
+            margin: 0 auto;
+            margin-top: 34px !important;
+        }
+
+        .app-shortcuts .app-button {
+            width: 100px;
+            height: 40px;
+            font-weight: bold;
+            opacity: 0.9;
+            border: 1px solid #4f4f4f;
+        }
+
+        button.app-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .d-pad-button, .d-pad-center {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #c9d1d9;
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            font-size: 1.5em;
+            background: #2d1550 !important;
+        }
+
+        .d-pad-button:hover, .d-pad-center:hover {
+            background: rgba(42, 49, 60, 0.5);
+        }
+
+        .d-pad-center {
+            font-weight: bold;
+            font-size: 1.2em;
+            background: #0087cb;
+            border-radius: 50%;
+            color: white;
+        }
+
+        .d-pad-center:hover {
+            background: #0098e0;
+        }
+
+        .remote-header {
+            margin: 40px 0;
+        }
+
+        .app-button.netflix {
+            background-color: #e50914;
+            color: white;
+        }
+        .app-button.hulu {
+            background-color: #31d763;
+            color: black;
+        }
+        .app-button.disney {
+            background-color: #1f3791;
+            color: white;
+        }
+        .app-button.youtube {
+            background-color: #ff0000;
+            color: white;
+        }
+        .volume-buttons{
+            height: 100%;
+            width: 50px;
+            background: #11161d;
+            position: absolute;
+            top: 100px;
+            right: -60px;
+            border-radius: 30px;
+            box-shadow: inset 0 10px 30px rgb(30 30 30 / 50%);
+            text-align: center;
+            border: 1px solid #30363d;
+            max-height: 240px;
+            padding: 40px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+</head>
+<body>
+
+    <input id="ip-address" type="text" placeholder="Example: 109.101.98.64">
+    
+    <div class="remote-container">
+        <div class="power-button-container">
+            <button class="power_button icon-button" onclick="sendKeyPress('power')"><i class="material-icons">power_settings_new</i></button>
+        </div>
+
+        <div class="remote-buttons">
+            <!-- Top control row -->
+            <div class="button-row top-row">
+                <button class="icon-button" onclick="sendKeyPress('back')"><i class="material-icons">arrow_back</i></button>
+                <button class="icon-button" onclick="sendKeyPress('home')"><i class="material-icons">home</i></button> 
+            </div>
+            <!-- Directional pad -->
+            <div class="d-pad-container">
+                <div class="d-pad-grid">
+                    <div class="d-pad-row">
+                        <div></div>
+                        <button class="d-pad-button" data-dir="up" onclick="sendKeyPress('up')"><i class="material-icons">expand_less</i></button>
+                        <div></div>
+                    </div>
+                    <div class="d-pad-row">
+                        <button class="d-pad-button" data-dir="left" onclick="sendKeyPress('left')"><i class="material-icons">chevron_left</i></button>
+                        <button class="d-pad-center" data-dir="ok" onclick="sendKeyPress('select')">OK</button>
+                        <button class="d-pad-button" data-dir="right" onclick="sendKeyPress('right')"><i class="material-icons">chevron_right</i></button>
+                    </div>
+                    <div class="d-pad-row">
+                        <div></div>
+                        <button class="d-pad-button" data-dir="down" onclick="sendKeyPress('down')"><i class="material-icons">expand_more</i></button>
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Media controls -->
+            <div class="button-row media-controls">
+                <button class="icon-button" onclick="sendKeyPress('InstantReplay')"><i class="material-icons">replay</i></button>
+                <button class="icon-button" onclick="sendKeyPress('Search')"><i class="fa fa-search" aria-hidden="true"></i></button>
+                <button class="asterisk icon-button" onclick="sendKeyPress('info')"><i class="material-icons">*</i></button>
+            </div>
+            <div class="button-row media-controls">
+                <button class="icon-button" onclick="sendKeyPress('Fwd')"><i class="material-icons">fast_rewind</i></button>
+                <button class="play-pause icon-button" onclick="sendKeyPress('play')"><i class="material-icons">play_arrow</i><i class="material-icons">pause</i></button>
+                <button class="icon-button" onclick="sendKeyPress('Rev')"><i class="material-icons">fast_forward</i></button>
+            </div>
+            <!-- App shortcuts -->
+            <div class="button-row app-shortcuts">
+                <button class="app-button netflix" onclick="launchApp('12')">Netflix</button>
+                <button class="app-button hulu" onclick="launchApp('2285')">Hulu</button>
+                <button class="app-button disney" onclick="launchApp('291097')">Disney+</button>
+                <button class="app-button youtube" onclick="launchApp('837')">YouTube</button>
+            </div>
+            <div class="remote-header">
+                <span class="device-name">onn | Roku TV</span>
+            </div>
+        </div>
+        <div class="volume-buttons">
+            <div class="volume-button volume-up">
+                <button class="icon-button" onclick="sendKeyPress('VolumeUp')"><i class="material-icons">volume_up</i></button>
+            </div>
+            <div class="volume-button volume-down">
+                <button class="icon-button" onclick="sendKeyPress('VolumeDown')"><i class="material-icons">volume_down</i></button>
+            </div>
+            <div class="volume-button volume-mute">
+            <button class="icon-button" onclick="sendKeyPress('VolumeMute')"><i class="material-icons">volume_off</i></button>
+        </div>
+        </div>
+    </div>
+
+
+<script>
+    // Sends a standard keypress command
+    function sendKey(key) {
+        fetch(`/roku-proxy/keypress/${key}`, { method: 'POST' })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                console.log(`Sent key: ${key}`);
+            })
+            .catch(error => {
+                console.error('Error sending command:', error);
+            });
+    }
+
+    // Sends a command to launch a specific app
+    function launchApp(appId) {
+        fetch(`/roku-proxy/launch/${appId}`, { method: 'POST' })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                console.log(`Launched app with ID: ${appId}`);
+            })
+            .catch(error => {
+                console.error('Error launching app:', error);
+            });
+    }
+</script>
+
+    <script>
+        const rokuIpAddress = "192.168.68.106"; // <-- REPLACE THIS WITH YOUR ROKU'S IP
+
+        async function sendKeyPress(key) {
+            let newRokuIpAddress = rokuIpAddress;
+            if(jQuery('#ip-address').val() !== ''){
+                newRokuIpAddress = jQuery('#ip-address').val();
+            }
+            const url = `http://${newRokuIpAddress}:8060/keypress/${key}`;
+            try {
+                const response = await fetch(url, { method: 'POST' });
+                if (!response.ok) {
+                    throw new Error(`Error sending command: ${response.statusText}`);
+                }
+                console.log(`Command '${key}' sent successfully.`);
+            } catch (error) {
+                console.error("Failed to send command:", error);
+            }
+        }
+
+        // Display the IP on the page
+        document.getElementById("ip-display").textContent = rokuIpAddress;
+    </script>
+</body>
+</html>
